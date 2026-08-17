@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Nhà Trọ Của Tôi</title>
+
+<!-- PWA install support -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1C2B2B" />
+<link rel="icon" href="icon-192.png" />
+
+<!-- iOS home-screen support -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Nhà Trọ" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --paper: #F4F3EE;
+    --ink: #1C2B2B;
+    --ink2: #33453F;
+    --gold: #C48A2E;
+    --good: #2F6B4F;
+    --good-bg: #E9F1EA;
+    --warn: #B54834;
+    --warn-bg: #F7E9E3;
+    --info-bg: #F3E9D3;
+    --info-fg: #7A5A1E;
+    --line: #E4E0D3;
+    --line-dash: #D8D3C5;
+    --muted: #6B7570;
+    --muted2: #8A9590;
+    --card: #FFFFFF;
+    --input-bg: #F7F6F1;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; background: var(--paper); color: var(--ink); font-family: 'Inter', sans-serif; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .font-display { font-family: 'Fraunces', serif; }
+  .font-mono { font-family: 'IBM Plex Mono', monospace; }
+
+  header.app-header {
+    position: sticky; top:0; z-index:20;
+    background: var(--ink); color: var(--paper);
+    padding: max(env(safe-area-inset-top),20px) 20px 18px;
+    display:flex; align-items:flex-start; justify-content:space-between;
+  }
+  .eyebrow { font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; color: var(--gold); text-transform:uppercase; margin:0 0 4px; }
+  .h1 { font-family:'Fraunces',serif; font-size:22px; font-weight:600; margin:0; line-height:1; }
+  .month-badge { font-family:'IBM Plex Mono',monospace; font-size:10px; color:#9AA6A0; text-transform:uppercase; letter-spacing:.03em; text-align:right; }
+  .save-err { font-size:10px; color:#D97757; margin-top:4px; }
+
+  main { padding: 16px 16px 110px 22px; max-width: 560px; margin: 0 auto; }
+  .hidden { display:none !important; }
+
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px; }
+  .stat-card { border:1px solid var(--line); border-radius:12px; padding:14px; background:var(--card); }
+  .stat-icon { width:32px; height:32px; border-radius:999px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+  .stat-val { font-family:'IBM Plex Mono',monospace; font-size:17px; font-weight:600; line-height:1.1; }
+  .stat-label { font-size:11px; color: var(--muted); margin-top:3px; }
+  .tone-good .stat-icon { color: var(--good); background: var(--good-bg); }
+  .tone-warn .stat-icon { color: var(--warn); background: var(--warn-bg); }
+  .tone-info .stat-icon { color: var(--info-fg); background: var(--info-bg); }
+  .tone-neutral .stat-icon { color: var(--ink); background: #fff; border:1px solid var(--line); }
+
+  .section-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .section-title h2 { font-family:'Fraunces',serif; font-size:15px; font-weight:600; margin:0; display:flex; align-items:center; gap:6px; }
+  .btn-add { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--ink); background:rgba(196,138,46,.2); border:none; padding:7px 11px; border-radius:999px; cursor:pointer; }
+  .btn-add:disabled { opacity:.4; }
+
+  .empty-note { text-align:center; padding:32px 12px; color:var(--muted2); font-size:14px; background:var(--card); border-radius:10px; border:1px dashed var(--line-dash); }
+
+  .room-card, .tenant-card, .bill-card {
+    position:relative; background:var(--card); border:1px solid var(--line); border-radius:10px;
+    margin-bottom:12px;
+  }
+  .room-card { padding:14px 16px 14px 20px; display:flex; align-items:center; justify-content:space-between; }
+  .room-card::before {
+    content:''; position:absolute; top:50%; left:-7px; transform:translateY(-50%);
+    width:14px; height:14px; border-radius:999px; background:var(--paper); border:1px solid var(--line-dash);
+  }
+  .room-name { font-family:'Fraunces',serif; font-weight:600; font-size:16px; }
+  .badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:999px; margin-left:8px; }
+  .badge-occ { background:var(--good-bg); color:var(--good); }
+  .badge-vac { background:var(--info-bg); color:var(--info-fg); }
+  .room-sub { font-size:12px; color:var(--muted); margin-top:3px; }
+  .room-right { display:flex; align-items:center; gap:12px; }
+  .price { font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600; }
+  .icon-btn { background:none; border:none; color:#B8AFA0; cursor:pointer; padding:4px; display:flex; }
+  .icon-btn:hover { color:var(--warn); }
+
+  .tenant-card { padding:14px 16px; }
+  .tenant-top { display:flex; align-items:flex-start; justify-content:space-between; }
+  .tenant-name { font-weight:600; font-size:14px; }
+  .tenant-room { font-size:12px; color:var(--muted); margin-top:2px; }
+  .tenant-meta { display:flex; gap:14px; margin-top:10px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
+  .tenant-meta span { display:flex; align-items:center; gap:4px; }
+  .tenant-deposit { font-size:12px; margin-top:6px; font-family:'IBM Plex Mono',monospace; color:var(--info-fg); }
+
+  .month-picker { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:16px; }
+  .month-picker span { font-size:12px; font-weight:500; color:var(--muted); }
+  .month-picker input { font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600; border:none; background:transparent; text-align:right; }
+
+  .bill-card { overflow:hidden; }
+  .bill-head { width:100%; display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:none; border:none; text-align:left; cursor:pointer; }
+  .bill-room { font-family:'Fraunces',serif; font-weight:600; font-size:14px; }
+  .badge-paid { display:inline-flex; align-items:center; gap:2px; font-size:10px; font-weight:600; color:var(--good); background:var(--good-bg); padding:2px 7px; border-radius:999px; }
+  .badge-unpaid { font-size:10px; font-weight:600; color:var(--warn); background:var(--warn-bg); padding:2px 7px; border-radius:999px; }
+  .bill-tenant { font-size:12px; color:var(--muted); margin-top:2px; }
+  .chevron { color:#B8AFA0; transition:transform .15s; }
+  .chevron.open { transform:rotate(90deg); }
+  .bill-body { padding:2px 16px 16px; border-top:1px solid #EFEBDF; }
+  .ledger-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; }
+  .ledger-row span { font-size:12px; color:var(--muted); }
+  .ledger-input { font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:600; text-align:right; background:var(--input-bg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; width:130px; outline:none; }
+  .ledger-input:focus { border-color: var(--gold); }
+  .subhead { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:600; padding-top:8px; }
+  .subhead.elec { color:var(--info-fg); }
+  .subhead.water { color:#2E5D8A; }
+  .mini-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:6px; }
+  .mini-field label { font-size:10px; color:var(--muted2); margin-bottom:3px; display:block; }
+  .mini-field input { width:100%; }
+  .total-row { display:flex; align-items:center; justify-content:space-between; padding-top:12px; margin-top:6px; border-top:1px dashed var(--line-dash); }
+  .total-row span:first-child { font-family:'Fraunces',serif; font-weight:600; font-size:14px; }
+  .total-row span:last-child { font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:16px; }
+  .mark-paid-btn { width:100%; margin-top:10px; padding:11px; border-radius:8px; font-size:14px; font-weight:600; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .mark-paid-btn.unpaid { background:var(--ink); color:#fff; }
+  .mark-paid-btn.paid { background:var(--input-bg); color:var(--muted); border:1px solid var(--line-dash); }
+
+  nav.bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:20; background:var(--ink); border-top:1px solid var(--ink2); padding-bottom: env(safe-area-inset-bottom); }
+  .nav-grid { max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(5,1fr); }
+  .nav-btn { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:12px 0 10px; background:none; border:none; color:#8A9590; cursor:pointer; }
+  .nav-btn span { font-size:9.5px; }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn span { font-size:10px; font-weight:500; letter-spacing:.01em; }
+
+  .modal-overlay { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.4); display:flex; align-items:flex-end; justify-content:center; }
+  @media (min-width:640px) { .modal-overlay { align-items:center; } }
+  .modal-box { background:var(--paper); width:100%; max-width:400px; border-radius:18px 18px 0 0; padding:20px 20px 26px; max-height:85vh; overflow-y:auto; }
+  @media (min-width:640px) { .modal-box { border-radius:18px; } }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .modal-head h3 { font-family:'Fraunces',serif; font-size:18px; font-weight:600; margin:0; }
+  .modal-head button { background:none; border:none; color:#8A9590; cursor:pointer; padding:2px; }
+  .field { margin-bottom:12px; }
+  .field label { font-size:12px; font-weight:500; color:var(--muted); margin-bottom:5px; display:block; }
+  .field input, .field select { width:100%; background:var(--input-bg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:14px; outline:none; font-family:'Inter',sans-serif; }
+  .field input:focus, .field select:focus { border-color: var(--gold); }
+  .modal-actions { display:flex; gap:8px; padding-top:6px; }
+  .modal-actions button { flex:1; padding:11px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+  .btn-cancel { background:none; border:1px solid var(--line-dash); color:var(--muted); }
+  .btn-save { background:var(--ink); border:none; color:#fff; }
+
+  svg.icon { display:block; }
+
+  /* Contract expiry badges */
+  .badge-exp-ok { font-size:10px; font-weight:600; color:var(--good); background:var(--good-bg); padding:2px 7px; border-radius:999px; }
+  .badge-exp-soon { font-size:10px; font-weight:600; color:var(--info-fg); background:var(--info-bg); padding:2px 7px; border-radius:999px; }
+  .badge-exp-over { font-size:10px; font-weight:600; color:var(--warn); background:var(--warn-bg); padding:2px 7px; border-radius:999px; }
+  .expiry-banner { background:var(--warn-bg); border:1px solid #E9C9BC; border-radius:10px; padding:12px 14px; margin-bottom:16px; }
+  .expiry-banner-title { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--warn); margin-bottom:8px; }
+  .expiry-row { display:flex; align-items:center; justify-content:space-between; font-size:12.5px; padding:5px 0; color:#7A3A28; }
+  .tenant-actions { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .chip-btn { font-size:11px; font-weight:600; padding:6px 10px; border-radius:999px; border:1px solid var(--line-dash); background:var(--input-bg); color:var(--ink); cursor:pointer; display:flex; align-items:center; gap:4px; }
+  .chip-btn:active { background:var(--line); }
+  .id-line { font-size:12px; font-family:'IBM Plex Mono',monospace; color:var(--muted); margin-top:6px; }
+
+  /* Scan modal */
+  .scan-video-wrap { position:relative; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:3/4; }
+  .scan-video-wrap video { width:100%; height:100%; object-fit:cover; }
+  .scan-frame { position:absolute; inset:12%; border:2px solid var(--gold); border-radius:10px; box-shadow:0 0 0 2000px rgba(0,0,0,.35); pointer-events:none; }
+  .scan-hint { text-align:center; font-size:12px; color:var(--muted); margin-top:10px; }
+  .scan-status { text-align:center; font-size:12.5px; font-weight:600; margin-top:8px; min-height:18px; }
+  .scan-status.ok { color: var(--good); }
+  .scan-status.err { color: var(--warn); }
+
+  /* Reports */
+  .report-row { display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .report-month { font-family:'Fraunces',serif; font-weight:600; font-size:14px; }
+  .report-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .report-val { text-align:right; }
+  .report-val .amt { font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:14px; color:var(--good); }
+  .report-val .pending { font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--warn); margin-top:2px; }
+  .export-btn { width:100%; padding:12px; border-radius:10px; background:var(--ink); color:#fff; font-size:14px; font-weight:600; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:16px; }
+  .summary-strip { display:flex; gap:10px; margin-bottom:16px; }
+  .summary-chip { flex:1; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; text-align:center; }
+  .summary-chip .v { font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:14px; }
+  .summary-chip .l { font-size:10px; color:var(--muted); margin-top:2px; }
+
+  /* Sync */
+  .sync-btn { background:none; border:none; color:#9AA6A0; cursor:pointer; padding:4px; margin-top:2px; display:flex; align-items:center; gap:4px; }
+  .sync-btn.ok { color:#7FD1A8; }
+  .sync-btn.syncing { color:var(--gold); }
+  .sync-btn.err { color:#E88A6E; }
+  .sync-status-line { font-size:11px; margin-top:3px; text-align:right; }
+  .sync-code-box { display:flex; align-items:center; justify-content:space-between; background:var(--input-bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:10px 0; }
+  .sync-code-box .code { font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:15px; letter-spacing:.03em; }
+  .sync-copy-btn { background:var(--ink); color:#fff; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:600; cursor:pointer; }
+  .sync-steps { background:var(--input-bg); border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:12px; color:var(--muted); line-height:1.6; }
+  .sync-steps b { color:var(--ink); }
+  .sync-steps ol { margin:6px 0 0; padding-left:18px; }
+  textarea.input { width:100%; background:var(--input-bg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:12px; font-family:'IBM Plex Mono',monospace; outline:none; resize:vertical; min-height:80px; }
+  textarea.input:focus { border-color:var(--gold); }
+  .sync-connected-badge { display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:8px 10px; border-radius:8px; margin-bottom:12px; }
+  .sync-connected-badge.ok { background:var(--good-bg); color:var(--good); }
+  .sync-connected-badge.err { background:var(--warn-bg); color:var(--warn); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div>
+    <p class="eyebrow">Sổ quản lý</p>
+    <h1 class="h1">Nhà trọ của tôi</h1>
+  </div>
+  <div>
+    <p class="month-badge" id="headerMonth"></p>
+    <p class="save-err hidden" id="saveErr">Chưa lưu được dữ liệu</p>
+    <div style="text-align:right;">
+      <button class="sync-btn" id="syncBtn" data-action="open-sync">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg>
+        <span id="syncLabel" style="font-size:10px;">Chưa đồng bộ</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<nav class="bottom-nav">
+  <div class="nav-grid">
+    <button class="nav-btn active" data-tab="overview">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Tổng quan</span>
+    </button>
+    <button class="nav-btn" data-tab="rooms">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a1 1 0 01-1 1H4a1 1 0 01-1-1z"/></svg>
+      <span>Phòng</span>
+    </button>
+    <button class="nav-btn" data-tab="tenants">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Người thuê</span>
+    </button>
+    <button class="nav-btn" data-tab="billing">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>
+      <span>Thu tiền</span>
+    </button>
+    <button class="nav-btn" data-tab="reports">
+      <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+      <span>Báo cáo</span>
+    </button>
+  </div>
+</nav>
+
+<div id="modalRoot"></div>
+<canvas id="scanCanvas" style="display:none;"></canvas>
+
+<script src="jsQR.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ================= Data layer ================= */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const vnd = (n) => (Number(n) || 0).toLocaleString("vi-VN") + "đ";
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; };
+const monthLabel = (ym) => { const [y,m] = ym.split("-"); return `Tháng ${parseInt(m,10)}/${y}`; };
+
+const SEED_ROOMS = [
+  { id: uid(), name: "P.101", area: 20, baseRent: 2500000 },
+  { id: uid(), name: "P.102", area: 18, baseRent: 2200000 },
+  { id: uid(), name: "P.201", area: 25, baseRent: 3000000 },
+];
+
+let state = { rooms: [], tenants: [], bills: [] };
+let tab = "overview";
+let billingMonth = thisMonth();
+let openBillRoomId = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("phongtro:data");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { rooms: parsed.rooms||[], tenants: parsed.tenants||[], bills: parsed.bills||[] };
+    } else {
+      state = { rooms: SEED_ROOMS, tenants: [], bills: [] };
+      saveState();
+    }
+  } catch(e) {
+    state = { rooms: SEED_ROOMS, tenants: [], bills: [] };
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem("phongtro:data", JSON.stringify(state));
+    document.getElementById("saveErr").classList.add("hidden");
+  } catch(e) {
+    document.getElementById("saveErr").classList.remove("hidden");
+  }
+  scheduleRemotePush();
+}
+
+/* ================= Cloud sync (Firebase Firestore) ================= */
+let syncConfig = null;       // { apiKey, authDomain, projectId, appId, ... }
+let syncCode = null;
+let fbApp = null, fbDb = null, fbUnsub = null;
+let syncPushTimer = null;
+let applyingRemote = false;   // guard to avoid feedback loop
+let syncState = "off";        // off | connecting | ok | syncing | err
+
+function loadSyncSettings() {
+  try {
+    const raw = localStorage.getItem("phongtro:sync");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      syncConfig = parsed.config || null;
+      syncCode = parsed.code || null;
+    }
+  } catch(e) {}
+}
+function saveSyncSettings() {
+  localStorage.setItem("phongtro:sync", JSON.stringify({ config: syncConfig, code: syncCode }));
+}
+
+function updateSyncBadge() {
+  const btn = document.getElementById("syncBtn");
+  const label = document.getElementById("syncLabel");
+  if (!btn || !label) return;
+  btn.className = "sync-btn " + (syncState === "ok" ? "ok" : syncState === "syncing" || syncState === "connecting" ? "syncing" : syncState === "err" ? "err" : "");
+  const labels = { off: "Chưa đồng bộ", connecting: "Đang kết nối...", ok: "Đã đồng bộ", syncing: "Đang lưu...", err: "Lỗi đồng bộ" };
+  label.textContent = labels[syncState] || "Chưa đồng bộ";
+}
+
+function initSync() {
+  loadSyncSettings();
+  if (!syncConfig || !syncCode) { syncState = "off"; updateSyncBadge(); return; }
+  connectSync();
+}
+
+function connectSync() {
+  if (typeof firebase === "undefined") { syncState = "err"; updateSyncBadge(); return; }
+  syncState = "connecting"; updateSyncBadge();
+  try {
+    fbApp = firebase.apps && firebase.apps.length ? firebase.apps[0] : firebase.initializeApp(syncConfig);
+    fbDb = firebase.firestore();
+    const docRef = fbDb.collection("households").doc(syncCode);
+    if (fbUnsub) fbUnsub();
+    fbUnsub = docRef.onSnapshot((snap) => {
+      if (snap.metadata.hasPendingWrites) { syncState = "syncing"; updateSyncBadge(); return; }
+      syncState = "ok"; updateSyncBadge();
+      const remote = snap.data();
+      if (remote && remote.data) {
+        try {
+          const remoteState = JSON.parse(remote.data);
+          applyingRemote = true;
+          state = remoteState;
+          localStorage.setItem("phongtro:data", JSON.stringify(state));
+          render();
+          applyingRemote = false;
+        } catch(e) {}
+      } else {
+        // no remote doc yet -> push current local state as the initial version
+        pushRemoteNow();
+      }
+    }, (err) => {
+      syncState = "err"; updateSyncBadge();
+    });
+  } catch(e) {
+    syncState = "err"; updateSyncBadge();
+  }
+}
+
+function scheduleRemotePush() {
+  if (!syncConfig || !syncCode || applyingRemote) return;
+  if (syncPushTimer) clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(pushRemoteNow, 700);
+}
+
+function pushRemoteNow() {
+  if (!fbDb || !syncCode || applyingRemote) return;
+  syncState = "syncing"; updateSyncBadge();
+  fbDb.collection("households").doc(syncCode).set({
+    data: JSON.stringify(state),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+  }).then(() => {
+    syncState = "ok"; updateSyncBadge();
+  }).catch(() => {
+    syncState = "err"; updateSyncBadge();
+  });
+}
+
+function randomSyncCode() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let s = "";
+  for (let i=0;i<8;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s.slice(0,4) + "-" + s.slice(4);
+}
+
+function extractFirebaseConfig(text) {
+  const keys = ["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId","measurementId"];
+  const config = {};
+  keys.forEach(k => {
+    const re = new RegExp(k + "\\s*:\\s*[\"']([^\"']+)[\"']");
+    const m = text.match(re);
+    if (m) config[k] = m[1];
+  });
+  return config;
+}
+
+function syncModal() {
+  const connected = !!(syncConfig && syncCode);
+  openModal(`
+    <div class="modal-overlay" data-action="close-modal-bg">
+      <div class="modal-box">
+        <div class="modal-head"><h3>Đồng bộ nhiều thiết bị</h3><button data-action="close-modal">${closeIcon()}</button></div>
+
+        ${connected ? `
+          <div class="sync-connected-badge ${syncState==='err'?'err':'ok'}">
+            ${syncState==='err' ? '⚠ Lỗi kết nối — kiểm tra lại mạng hoặc cấu hình' : '✓ Đã kết nối đồng bộ'}
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:4px;">Nhập đúng mã này trên các thiết bị khác để dùng chung dữ liệu:</p>
+          <div class="sync-code-box">
+            <span class="code" id="syncCodeDisplay">${esc(syncCode)}</span>
+            <button class="sync-copy-btn" data-action="copy-sync-code">Sao chép</button>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" data-action="disconnect-sync">Ngắt kết nối</button>
+            <button class="btn-save" data-action="resync-now">Đồng bộ lại</button>
+          </div>
+        ` : `
+          <div class="sync-steps">
+            <b>Thiết lập 1 lần (khoảng 5 phút):</b>
+            <ol>
+              <li>Vào <b>console.firebase.google.com</b>, đăng nhập bằng Google, bấm <b>"Add project"</b> tạo project mới (miễn phí).</li>
+              <li>Trong project, vào <b>Build → Firestore Database → Create database</b> → chọn <b>"Start in test mode"</b>.</li>
+              <li>Vào <b>⚙ Project settings</b> → cuộn xuống mục "Your apps" → bấm biểu tượng <b>&lt;/&gt;</b> để tạo Web App.</li>
+              <li>Copy toàn bộ đoạn mã <b>firebaseConfig</b> hiện ra, dán vào ô bên dưới.</li>
+            </ol>
+          </div>
+          <div class="field">
+            <label>Dán đoạn firebaseConfig ở đây</label>
+            <textarea class="input" id="f-fbconfig" placeholder='const firebaseConfig = {
+  apiKey: "...",
+  projectId: "...",
+  ...
+};'></textarea>
+          </div>
+          <div class="field">
+            <label>Mã đồng bộ (đặt để nhớ, dùng chung trên mọi thiết bị)</label>
+            <div style="display:flex; gap:6px;">
+              <input id="f-synccode" value="${esc(randomSyncCode())}" style="flex:1; background:var(--input-bg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-family:'IBM Plex Mono',monospace; font-size:13px;">
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-cancel" data-action="close-modal">Để sau</button>
+            <button class="btn-save" data-action="save-sync-config">Kết nối</button>
+          </div>
+        `}
+      </div>
+    </div>
+  `);
+}
+
+function billTotal(b) {
+  const elec = Math.max(0, (b.electricNew||0) - (b.electricOld||0)) * (b.electricPrice||0);
+  const water = Math.max(0, (b.waterNew||0) - (b.waterOld||0)) * (b.waterPrice||0);
+  return (b.rent||0) + elec + water + (b.otherFees||0);
+}
+function tenantOfRoom(roomId) { return state.tenants.find(t => t.roomId === roomId); }
+function occupiedRoomIds() { return new Set(state.tenants.map(t => t.roomId)); }
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr + "T00:00:00");
+  return Math.round((target - today) / 86400000);
+}
+function expiryBadgeHtml(tenant) {
+  if (!tenant.contractEnd) return "";
+  const d = daysUntil(tenant.contractEnd);
+  if (d < 0) return `<span class="badge-exp-over">Hết hạn ${Math.abs(d)} ngày trước</span>`;
+  if (d <= 30) return `<span class="badge-exp-soon">Còn ${d} ngày</span>`;
+  return `<span class="badge-exp-ok">Còn ${d} ngày</span>`;
+}
+function expiringTenants() {
+  return state.tenants.filter(t => t.contractEnd && daysUntil(t.contractEnd) <= 30);
+}
+
+/* ================= Rendering ================= */
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render() {
+  document.getElementById("headerMonth").textContent = monthLabel(thisMonth());
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  const main = document.getElementById("main");
+  if (tab === "overview") main.innerHTML = renderOverview();
+  else if (tab === "rooms") main.innerHTML = renderRooms();
+  else if (tab === "tenants") main.innerHTML = renderTenants();
+  else if (tab === "billing") main.innerHTML = renderBilling();
+  else if (tab === "reports") main.innerHTML = renderReports();
+  attachHandlers();
+}
+
+function iconSvg(name, opts={}) {
+  const size = opts.size || 16, stroke = opts.stroke || 2;
+  const paths = {
+    wallet: '<path d="M21 12V7H5a2 2 0 010-4h14v4"/><path d="M3 5v14a2 2 0 002 2h16v-5"/><path d="M18 12a2 2 0 000 4h4v-4z"/>',
+    alert: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+    doorClosed: '<path d="M3 21h18M6 21V5a2 2 0 012-2h6l4 4v14"/><path d="M14 3v18M11 12h.01"/>',
+    doorOpen: '<path d="M3 21h18M11 21V5l7 2v14"/><path d="M11 5L5 6v15M14 13h.01"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    phone: '<path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.362 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0122 16.92z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    chevron: '<path d="M9 18l6-6-6-6"/>',
+    zap: '<path d="M13 2L3 14h9l-1 8 10-12h-9z"/>',
+    drop: '<path d="M12 2s7 7.58 7 12a7 7 0 01-14 0c0-4.42 7-12 7-12z"/>',
+  };
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${paths[name]||''}</svg>`;
+}
+
+function renderOverview() {
+  const occ = occupiedRoomIds();
+  const vacantCount = state.rooms.filter(r => !occ.has(r.id)).length;
+  const currentBills = state.bills.filter(b => b.month === thisMonth());
+  const paid = currentBills.filter(b => b.paid).reduce((s,b)=>s+billTotal(b),0);
+  const unpaidBills = currentBills.filter(b => !b.paid);
+  const unpaidSum = unpaidBills.reduce((s,b)=>s+billTotal(b),0);
+
+  let unpaidHtml;
+  if (unpaidBills.length === 0) {
+    unpaidHtml = `<div class="empty-note">Không có khoản nào chưa thu trong tháng này.</div>`;
+  } else {
+    unpaidHtml = unpaidBills.map(b => {
+      const room = state.rooms.find(r => r.id === b.roomId);
+      const t = tenantOfRoom(b.roomId);
+      return `<div class="room-card" style="padding-left:16px;">
+        <div><p class="room-name" style="font-size:14px;">${esc(room?.name||"?")}</p>
+        <p class="room-sub">${esc(t?.name||"Chưa có người thuê")}</p></div>
+        <p class="price" style="color:var(--warn);">${vnd(billTotal(b))}</p>
+      </div>`;
+    }).join("");
+  }
+
+  const expTenants = expiringTenants();
+  let expiryHtml = "";
+  if (expTenants.length > 0) {
+    const rows = expTenants.map(t => {
+      const room = state.rooms.find(r => r.id === t.roomId);
+      const d = daysUntil(t.contractEnd);
+      const label = d < 0 ? `Hết hạn ${Math.abs(d)} ngày trước` : `Còn ${d} ngày`;
+      return `<div class="expiry-row"><span>${esc(room?.name||'?')} · ${esc(t.name)}</span><strong>${label}</strong></div>`;
+    }).join("");
+    expiryHtml = `<div class="expiry-banner">
+      <div class="expiry-banner-title">${iconSvg('calendar',{size:14})} Hợp đồng sắp hết hạn / đã hết hạn</div>
+      ${rows}
+    </div>`;
+  }
+
+  return `
+    <div class="stat-grid">
+      <div class="stat-card tone-good"><div class="stat-icon">${iconSvg('wallet')}</div><p class="stat-val">${vnd(paid)}</p><p class="stat-label">Đã thu tháng này</p></div>
+      <div class="stat-card ${unpaidSum>0?'tone-warn':'tone-good'}"><div class="stat-icon">${iconSvg('alert')}</div><p class="stat-val">${vnd(unpaidSum)}</p><p class="stat-label">Còn phải thu</p></div>
+      <div class="stat-card tone-neutral"><div class="stat-icon">${iconSvg('doorClosed')}</div><p class="stat-val">${occ.size}/${state.rooms.length}</p><p class="stat-label">Phòng đang thuê</p></div>
+      <div class="stat-card ${vacantCount>0?'tone-info':'tone-neutral'}"><div class="stat-icon">${iconSvg('doorOpen')}</div><p class="stat-val">${vacantCount}</p><p class="stat-label">Phòng trống</p></div>
+    </div>
+    ${expiryHtml}
+    <section>
+      <div class="section-title"><h2>${iconSvg('alert',{size:15})} Cần thu tiền</h2></div>
+      ${unpaidHtml}
+    </section>
+  `;
+}
+
+function renderRooms() {
+  const occ = occupiedRoomIds();
+  const rows = state.rooms.map(room => {
+    const t = tenantOfRoom(room.id);
+    return `<div class="room-card">
+      <div>
+        <div style="display:flex;align-items:center;">
+          <span class="room-name">${esc(room.name)}</span>
+          <span class="badge ${t?'badge-occ':'badge-vac'}">${t?'Đang thuê':'Trống'}</span>
+        </div>
+        <p class="room-sub">${room.area}m² · ${esc(t?t.name:'Chưa có người thuê')}</p>
+      </div>
+      <div class="room-right">
+        <p class="price">${vnd(room.baseRent)}</p>
+        <button class="icon-btn" data-action="delete-room" data-id="${room.id}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+    <div class="section-title">
+      <h2>${iconSvg('doorClosed',{size:15})} Danh sách phòng (${state.rooms.length})</h2>
+      <button class="btn-add" data-action="open-add-room">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Thêm phòng
+      </button>
+    </div>
+    ${state.rooms.length===0 ? '<div class="empty-note">Chưa có phòng nào. Thêm phòng đầu tiên của bạn.</div>' : rows}
+  `;
+}
+
+function renderTenants() {
+  const rows = state.tenants.map(t => {
+    const room = state.rooms.find(r => r.id === t.roomId);
+    return `<div class="tenant-card">
+      <div class="tenant-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <p class="tenant-name">${esc(t.name)}</p>
+            ${expiryBadgeHtml(t)}
+          </div>
+          <p class="tenant-room">${esc(room?.name||'—')}</p>
+        </div>
+        <button class="icon-btn" data-action="delete-tenant" data-id="${t.id}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14z"/></svg>
+        </button>
+      </div>
+      <div class="tenant-meta">
+        ${t.phone ? `<span>${iconSvg('phone',{size:12})} ${esc(t.phone)}</span>` : ""}
+        ${t.moveInDate ? `<span>${iconSvg('calendar',{size:12})} Vào ở ${esc(t.moveInDate)}</span>` : ""}
+      </div>
+      ${(t.contractStart || t.contractEnd) ? `<p class="tenant-deposit">Hợp đồng: ${esc(t.contractStart||'?')} → ${esc(t.contractEnd||'?')}</p>` : ""}
+      ${t.deposit>0 ? `<p class="tenant-deposit">Cọc: ${vnd(t.deposit)}</p>` : ""}
+      ${t.idNumber ? `<p class="id-line">CCCD: ${esc(t.idNumber)}${t.idDob?' · Sinh '+esc(t.idDob):''}${t.idGender?' · '+esc(t.idGender):''}</p>` : ""}
+      <div class="tenant-actions">
+        <button class="chip-btn" data-action="print-contract" data-id="${t.id}">${iconSvg('calendar',{size:12})} In hợp đồng</button>
+        <button class="chip-btn" data-action="print-handover" data-id="${t.id}">${iconSvg('doorClosed',{size:12})} In biên bản bàn giao</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  const availableRooms = state.rooms.filter(r => !state.tenants.some(t => t.roomId === r.id));
+
+  return `
+    <div class="section-title">
+      <h2>${iconSvg('doorClosed',{size:15})} Người thuê (${state.tenants.length})</h2>
+      <button class="btn-add" data-action="open-add-tenant" ${availableRooms.length===0?'disabled':''}>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Thêm người thuê
+      </button>
+    </div>
+    ${state.tenants.length===0 ? '<div class="empty-note">Chưa có người thuê nào.</div>' : rows}
+  `;
+}
+
+function renderBilling() {
+  const occupiedRooms = state.rooms.filter(r => state.tenants.some(t => t.roomId === r.id));
+  const rows = occupiedRooms.map(room => {
+    const bill = state.bills.find(b => b.roomId===room.id && b.month===billingMonth) || { rent: room.baseRent, paid:false, electricOld:0,electricNew:0,electricPrice:3500,waterOld:0,waterNew:0,waterPrice:20000,otherFees:0 };
+    const t = tenantOfRoom(room.id);
+    const total = billTotal(bill);
+    const isOpen = openBillRoomId === room.id;
+    return `<div class="bill-card">
+      <button class="bill-head" data-action="toggle-bill" data-id="${room.id}">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="bill-room">${esc(room.name)}</span>
+            ${bill.paid ? `<span class="badge-paid">${iconSvg('check',{size:10,stroke:3})} Đã thu</span>` : `<span class="badge-unpaid">Chưa thu</span>`}
+          </div>
+          <p class="bill-tenant">${esc(t?.name||'')}</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="price">${vnd(total)}</span>
+          <span class="chevron ${isOpen?'open':''}">${iconSvg('chevron',{size:16})}</span>
+        </div>
+      </button>
+      ${isOpen ? `
+      <div class="bill-body">
+        <div class="ledger-row"><span>Tiền phòng</span><input type="number" class="ledger-input" data-field="rent" data-room="${room.id}" value="${bill.rent ?? room.baseRent}"></div>
+        <div class="subhead elec">${iconSvg('zap',{size:12})} Điện (đ/kWh)</div>
+        <div class="mini-grid">
+          <div class="mini-field"><label>Chỉ số cũ</label><input type="number" class="ledger-input" data-field="electricOld" data-room="${room.id}" value="${bill.electricOld||0}"></div>
+          <div class="mini-field"><label>Chỉ số mới</label><input type="number" class="ledger-input" data-field="electricNew" data-room="${room.id}" value="${bill.electricNew||0}"></div>
+          <div class="mini-field"><label>Đơn giá</label><input type="number" class="ledger-input" data-field="electricPrice" data-room="${room.id}" value="${bill.electricPrice||0}"></div>
+        </div>
+        <div class="subhead water">${iconSvg('drop',{size:12})} Nước (đ/m³)</div>
+        <div class="mini-grid">
+          <div class="mini-field"><label>Chỉ số cũ</label><input type="number" class="ledger-input" data-field="waterOld" data-room="${room.id}" value="${bill.waterOld||0}"></div>
+          <div class="mini-field"><label>Chỉ số mới</label><input type="number" class="ledger-input" data-field="waterNew" data-room="${room.id}" value="${bill.waterNew||0}"></div>
+          <div class="mini-field"><label>Đơn giá</label><input type="number" class="ledger-input" data-field="waterPrice" data-room="${room.id}" value="${bill.waterPrice||0}"></div>
+        </div>
+        <div class="ledger-row"><span>Phí khác</span><input type="number" class="ledger-input" data-field="otherFees" data-room="${room.id}" value="${bill.otherFees||0}"></div>
+        <div class="total-row"><span>Tổng cộng</span><span>${vnd(total)}</span></div>
+        <button class="mark-paid-btn ${bill.paid?'paid':'unpaid'}" data-action="toggle-paid" data-id="${room.id}">
+          ${iconSvg('check',{size:15,stroke:2.5})} ${bill.paid ? 'Bỏ đánh dấu đã thu' : 'Đánh dấu đã thu tiền'}
+        </button>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  return `
+    <div class="month-picker">
+      <span>Kỳ thu tiền</span>
+      <input type="month" id="billingMonthInput" value="${billingMonth}">
+    </div>
+    ${occupiedRooms.length===0 ? '<div class="empty-note">Chưa có phòng nào đang cho thuê để thu tiền.</div>' : rows}
+  `;
+}
+
+function renderReports() {
+  const monthsSet = new Set(state.bills.map(b => b.month));
+  if (!monthsSet.has(thisMonth())) monthsSet.add(thisMonth());
+  const months = Array.from(monthsSet).sort().reverse();
+
+  const totalPaidAllTime = state.bills.filter(b=>b.paid).reduce((s,b)=>s+billTotal(b),0);
+  const totalPendingAllTime = state.bills.filter(b=>!b.paid).reduce((s,b)=>s+billTotal(b),0);
+
+  const rows = months.map(m => {
+    const bills = state.bills.filter(b => b.month === m);
+    const paid = bills.filter(b=>b.paid).reduce((s,b)=>s+billTotal(b),0);
+    const pending = bills.filter(b=>!b.paid).reduce((s,b)=>s+billTotal(b),0);
+    const paidCount = bills.filter(b=>b.paid).length;
+    return `<div class="report-row">
+      <div><p class="report-month">${monthLabel(m)}</p><p class="report-sub">${paidCount}/${bills.length||0} phòng đã thu</p></div>
+      <div class="report-val">
+        <p class="amt">${vnd(paid)}</p>
+        ${pending>0 ? `<p class="pending">Còn ${vnd(pending)}</p>` : ''}
+      </div>
+    </div>`;
+  }).join("");
+
+  return `
+    <div class="summary-strip">
+      <div class="summary-chip"><p class="v" style="color:var(--good);">${vnd(totalPaidAllTime)}</p><p class="l">Tổng đã thu</p></div>
+      <div class="summary-chip"><p class="v" style="color:var(--warn);">${vnd(totalPendingAllTime)}</p><p class="l">Tổng còn nợ</p></div>
+    </div>
+    <button class="export-btn" data-action="export-csv">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      Xuất báo cáo doanh thu (CSV)
+    </button>
+    <div class="section-title"><h2>${iconSvg('calendar',{size:15})} Doanh thu theo tháng</h2></div>
+    ${rows || '<div class="empty-note">Chưa có dữ liệu thu tiền.</div>'}
+  `;
+}
+
+function exportRevenueCsv() {
+  const monthsSet = new Set(state.bills.map(b => b.month));
+  const months = Array.from(monthsSet).sort();
+  let csv = "\uFEFFThang,Phong,NguoiThue,TienPhong,Dien,Nuoc,PhiKhac,TongCong,DaThu,NgayThu\n";
+  months.forEach(m => {
+    state.bills.filter(b => b.month === m).forEach(b => {
+      const room = state.rooms.find(r => r.id === b.roomId);
+      const t = tenantOfRoom(b.roomId);
+      const elec = Math.max(0,(b.electricNew||0)-(b.electricOld||0))*(b.electricPrice||0);
+      const water = Math.max(0,(b.waterNew||0)-(b.waterOld||0))*(b.waterPrice||0);
+      const row = [
+        m, room?.name||"", t?.name||"", b.rent||0, elec, water, b.otherFees||0,
+        billTotal(b), b.paid ? "Da thu" : "Chua thu", b.paidDate||""
+      ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(",");
+      csv += row + "\n";
+    });
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bao-cao-doanh-thu-${thisMonth()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ================= Print: contract & handover ================= */
+function printShell(title, bodyHtml) {
+  const w = window.open("", "_blank");
+  if (!w) { alert("Trình duyệt đã chặn cửa sổ in. Vui lòng cho phép pop-up."); return; }
+  w.document.write(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>${esc(title)}</title>
+  <style>
+    body{font-family:'Times New Roman',serif; font-size:13.5px; line-height:1.55; color:#111; max-width:800px; margin:24px auto; padding:0 20px;}
+    h1{text-align:center; font-size:18px; margin:18px 0 4px;}
+    .center{text-align:center;}
+    .bold{font-weight:bold;}
+    .sub{text-align:center; font-style:italic; margin-bottom:18px; font-size:13px;}
+    .field{margin:4px 0;}
+    table{width:100%; border-collapse:collapse; margin:14px 0;}
+    th,td{border:1px solid #444; padding:6px 8px; font-size:12.5px;}
+    th{background:#eee;}
+    .sign{display:flex; justify-content:space-between; margin-top:50px; text-align:center;}
+    .sign div{width:45%;}
+    .sign p.role{font-weight:bold; margin-bottom:60px;}
+    @media print { body{margin:0; padding:16px;} }
+  </style></head><body>${bodyHtml}
+  <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function printContract(tenantId) {
+  const t = state.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+  const room = state.rooms.find(r => r.id === t.roomId);
+  const total = room ? room.baseRent : 0;
+  const html = `
+    <p class="center bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+    <p class="center bold">Độc lập – Tự do – Hạnh phúc</p>
+    <p class="center">-----o0o-----</p>
+    <h1>HỢP ĐỒNG THUÊ PHÒNG TRỌ</h1>
+    <p class="sub">Phòng ${esc(room?.name||"")}</p>
+
+    <p class="field bold">BÊN CHO THUÊ (Bên A): .....................................................................</p>
+    <p class="field bold">BÊN THUÊ (Bên B):</p>
+    <p class="field">Họ và tên: <b>${esc(t.name)}</b></p>
+    <p class="field">Số CCCD: <b>${esc(t.idNumber||"...........................")}</b>${t.idDob?` &nbsp;·&nbsp; Ngày sinh: <b>${esc(t.idDob)}</b>`:""}${t.idGender?` &nbsp;·&nbsp; Giới tính: <b>${esc(t.idGender)}</b>`:""}</p>
+    <p class="field">Địa chỉ thường trú: <b>${esc(t.idAddress||"...........................................................")}</b></p>
+    <p class="field">Số điện thoại: <b>${esc(t.phone||"...........................")}</b></p>
+
+    <table>
+      <tr><th>Nội dung</th><th>Chi tiết</th></tr>
+      <tr><td>Phòng cho thuê</td><td>${esc(room?.name||"")} — ${room?.area||"?"} m²</td></tr>
+      <tr><td>Giá thuê cơ bản</td><td>${vnd(total)} /tháng (chưa gồm điện, nước, dịch vụ khác)</td></tr>
+      <tr><td>Thời hạn hợp đồng</td><td>Từ ${esc(t.contractStart||"...../...../.....")} đến ${esc(t.contractEnd||"...../...../.....")}</td></tr>
+      <tr><td>Tiền đặt cọc</td><td>${t.deposit ? vnd(t.deposit) : "..................................."}</td></tr>
+      <tr><td>Ngày vào ở</td><td>${esc(t.moveInDate||"...../...../.....")}</td></tr>
+    </table>
+
+    <p>Hai bên cam kết thực hiện đúng các điều khoản đã thỏa thuận theo hợp đồng chi tiết đính kèm (mẫu hợp đồng đầy đủ theo quy định pháp luật Việt Nam hiện hành). Biên bản này lập thành 02 bản, mỗi bên giữ 01 bản.</p>
+
+    <div class="sign">
+      <div><p class="role">BÊN CHO THUÊ (Bên A)<br><span style="font-weight:normal;font-style:italic;font-size:11.5px;">(Ký, ghi rõ họ tên)</span></p></div>
+      <div><p class="role">BÊN THUÊ (Bên B)<br><span style="font-weight:normal;font-style:italic;font-size:11.5px;">(Ký, ghi rõ họ tên)</span></p></div>
+    </div>
+  `;
+  printShell(`Hop dong - ${room?.name||""} - ${t.name}`, html);
+}
+
+function printHandover(tenantId) {
+  const t = state.tenants.find(x => x.id === tenantId);
+  if (!t) return;
+  const room = state.rooms.find(r => r.id === t.roomId);
+  const items = ["Giường + nệm","Tủ quần áo","Bàn học/làm việc","Ghế ngồi","Điều hòa (máy lạnh)","Quạt","Bình nóng lạnh","Vòi sen, bồn rửa","Bóng đèn","Ổ cắm điện, công tắc","Cửa chính (khóa cửa)","Cửa sổ","Tivi","Tủ lạnh","Wifi/modem"];
+  const rowsHtml = items.map((name,i) => `<tr><td>${i+1}</td><td>${esc(name)}</td><td></td><td></td><td></td><td></td></tr>`).join("");
+  const html = `
+    <p class="center bold">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+    <p class="center bold">Độc lập – Tự do – Hạnh phúc</p>
+    <p class="center">-----o0o-----</p>
+    <h1>BIÊN BẢN BÀN GIAO ĐỒ DÙNG, THIẾT BỊ PHÒNG TRỌ</h1>
+    <p class="sub">Phòng ${esc(room?.name||"")} — Người thuê: ${esc(t.name)}</p>
+    <p class="field">Ngày bàn giao: ${esc(t.moveInDate || new Date().toISOString().slice(0,10))}</p>
+    <table>
+      <tr><th>STT</th><th>Tên đồ dùng / thiết bị</th><th>ĐVT</th><th>SL</th><th>Tình trạng</th><th>Ghi chú</th></tr>
+      ${rowsHtml}
+    </table>
+    <div class="sign">
+      <div><p class="role">BÊN CHO THUÊ (Bên A)<br><span style="font-weight:normal;font-style:italic;font-size:11.5px;">(Ký, ghi rõ họ tên)</span></p></div>
+      <div><p class="role">BÊN THUÊ (Bên B)<br><span style="font-weight:normal;font-style:italic;font-size:11.5px;">(Ký, ghi rõ họ tên)</span></p></div>
+    </div>
+  `;
+  printShell(`Bien ban ban giao - ${room?.name||""} - ${t.name}`, html);
+}
+
+/* ================= Bill mutation ================= */
+function getOrCreateBill(roomId) {
+  let bill = state.bills.find(b => b.roomId===roomId && b.month===billingMonth);
+  if (!bill) {
+    const room = state.rooms.find(r => r.id===roomId);
+    bill = { id: uid(), roomId, month: billingMonth, rent: room?.baseRent||0, electricOld:0, electricNew:0, electricPrice:3500, waterOld:0, waterNew:0, waterPrice:20000, otherFees:0, paid:false };
+    state.bills.push(bill);
+  }
+  return bill;
+}
+
+/* ================= Modals ================= */
+function openModal(html) {
+  document.getElementById("modalRoot").innerHTML = html;
+}
+function closeModal() {
+  document.getElementById("modalRoot").innerHTML = "";
+}
+
+function addRoomModal() {
+  openModal(`
+    <div class="modal-overlay" data-action="close-modal-bg">
+      <div class="modal-box">
+        <div class="modal-head"><h3>Thêm phòng mới</h3><button data-action="close-modal">${closeIcon()}</button></div>
+        <div class="field"><label>Tên phòng</label><input id="f-name" placeholder="VD: P.301" autofocus></div>
+        <div class="field"><label>Diện tích (m²)</label><input id="f-area" type="number" placeholder="20"></div>
+        <div class="field"><label>Giá thuê cơ bản (đ/tháng)</label><input id="f-rent" type="number" placeholder="2500000"></div>
+        <div class="modal-actions">
+          <button class="btn-cancel" data-action="close-modal">Hủy</button>
+          <button class="btn-save" data-action="save-room">Lưu</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function addTenantModal() {
+  const availableRooms = state.rooms.filter(r => !state.tenants.some(t => t.roomId === r.id));
+  const options = availableRooms.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join("");
+  openModal(`
+    <div class="modal-overlay" data-action="close-modal-bg">
+      <div class="modal-box">
+        <div class="modal-head"><h3>Thêm người thuê</h3><button data-action="close-modal">${closeIcon()}</button></div>
+
+        <button class="chip-btn" style="width:100%; justify-content:center; padding:10px; margin-bottom:14px;" data-action="open-scan-cccd">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V5a2 2 0 012-2h2M4 17v2a2 2 0 002 2h2M20 7V5a2 2 0 00-2-2h-2M20 17v2a2 2 0 01-2 2h-2M8 12h8"/></svg>
+          Quét mã QR mặt sau CCCD
+        </button>
+
+        <div class="field"><label>Họ tên</label><input id="f-tname" placeholder="Nguyễn Văn A"></div>
+        <div class="field"><label>Số điện thoại</label><input id="f-tphone" placeholder="09xxxxxxxx"></div>
+        <div class="field"><label>Phòng</label><select id="f-troom"><option value="">— Chọn phòng —</option>${options}</select></div>
+        <div class="field"><label>Ngày vào ở</label><input id="f-tdate" type="date"></div>
+        <div class="field"><label>Tiền cọc (đ)</label><input id="f-tdeposit" type="number" placeholder="2500000"></div>
+
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:1;"><label>Hợp đồng từ</label><input id="f-cstart" type="date"></div>
+          <div class="field" style="flex:1;"><label>Đến ngày</label><input id="f-cend" type="date"></div>
+        </div>
+
+        <div class="field"><label>Số CCCD</label><input id="f-idnumber" placeholder="Quét hoặc nhập tay"></div>
+        <div style="display:flex; gap:8px;">
+          <div class="field" style="flex:1;"><label>Ngày sinh</label><input id="f-iddob" placeholder="dd/mm/yyyy"></div>
+          <div class="field" style="flex:1;"><label>Giới tính</label><input id="f-idgender" placeholder="Nam/Nữ"></div>
+        </div>
+        <div class="field"><label>Địa chỉ thường trú (theo CCCD)</label><input id="f-idaddress" placeholder=""></div>
+
+        <div class="modal-actions">
+          <button class="btn-cancel" data-action="close-modal">Hủy</button>
+          <button class="btn-save" data-action="save-tenant">Lưu</button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function scanCccdModal() {
+  openModal(`
+    <div class="modal-overlay" data-action="close-modal-bg">
+      <div class="modal-box">
+        <div class="modal-head"><h3>Quét mã QR trên CCCD</h3><button data-action="close-scan">${closeIcon()}</button></div>
+        <div class="scan-video-wrap">
+          <video id="scanVideo" playsinline autoplay muted></video>
+          <div class="scan-frame"></div>
+        </div>
+        <p class="scan-hint">Đưa mặt sau CCCD (có mã QR) vào giữa khung hình</p>
+        <p class="scan-status" id="scanStatus"></p>
+        <div class="modal-actions">
+          <button class="btn-cancel" data-action="close-scan">Đóng</button>
+        </div>
+      </div>
+    </div>
+  `);
+  startCccdScan();
+}
+
+let scanStream = null;
+let scanRAF = null;
+
+async function startCccdScan() {
+  const statusEl = document.getElementById('scanStatus');
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch (e) {
+    if (statusEl) { statusEl.textContent = "Không truy cập được camera. Bạn có thể nhập tay bên dưới."; statusEl.className = "scan-status err"; }
+    return;
+  }
+  const video = document.getElementById('scanVideo');
+  if (!video) { stopCccdScan(); return; }
+  video.srcObject = scanStream;
+  await video.play().catch(()=>{});
+  const canvas = document.getElementById('scanCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+  function tick() {
+    if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+      scanRAF = requestAnimationFrame(tick);
+      return;
+    }
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = window.jsQR ? window.jsQR(imgData.data, imgData.width, imgData.height) : null;
+    if (code && code.data) {
+      onCccdScanned(code.data);
+      return;
+    }
+    scanRAF = requestAnimationFrame(tick);
+  }
+  scanRAF = requestAnimationFrame(tick);
+}
+
+function stopCccdScan() {
+  if (scanRAF) cancelAnimationFrame(scanRAF);
+  scanRAF = null;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+}
+
+function onCccdScanned(text) {
+  const statusEl = document.getElementById('scanStatus');
+  const parts = String(text).split("|");
+  // Vietnamese CCCD QR format: idNumber|oldIdNumber|fullName|dob(ddMMyyyy)|gender|address|issueDate(ddMMyyyy)
+  if (parts.length >= 6) {
+    const [idNumber, oldId, fullName, dobRaw, gender, address] = parts;
+    const fmtDate = (s) => s && s.length === 8 ? `${s.slice(0,2)}/${s.slice(2,4)}/${s.slice(4,8)}` : s;
+    stopCccdScan();
+    closeModal();
+    addTenantModal();
+    setTimeout(() => {
+      const nameEl = document.getElementById('f-tname');
+      if (nameEl && !nameEl.value) nameEl.value = fullName || "";
+      const idEl = document.getElementById('f-idnumber'); if (idEl) idEl.value = idNumber || "";
+      const dobEl = document.getElementById('f-iddob'); if (dobEl) dobEl.value = fmtDate(dobRaw) || "";
+      const genderEl = document.getElementById('f-idgender'); if (genderEl) genderEl.value = gender || "";
+      const addrEl = document.getElementById('f-idaddress'); if (addrEl) addrEl.value = address || "";
+    }, 30);
+  } else {
+    if (statusEl) { statusEl.textContent = "Mã QR không đúng định dạng CCCD. Thử lại."; statusEl.className = "scan-status err"; }
+  }
+}
+function closeIcon() { return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>`; }
+
+/* ================= Event delegation ================= */
+function attachHandlers() {
+  // billing inline inputs
+  document.querySelectorAll('.ledger-input[data-room]').forEach(inp => {
+    inp.addEventListener('change', (e) => {
+      const roomId = e.target.dataset.room;
+      const field = e.target.dataset.field;
+      const bill = getOrCreateBill(roomId);
+      bill[field] = Number(e.target.value) || 0;
+      saveState();
+      render();
+    });
+  });
+  const monthInput = document.getElementById('billingMonthInput');
+  if (monthInput) monthInput.addEventListener('change', (e) => { billingMonth = e.target.value; render(); });
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  if (action === 'delete-room') {
+    const id = el.dataset.id;
+    state.rooms = state.rooms.filter(r => r.id !== id);
+    state.tenants = state.tenants.filter(t => t.roomId !== id);
+    state.bills = state.bills.filter(b => b.roomId !== id);
+    saveState(); render();
+  } else if (action === 'delete-tenant') {
+    const id = el.dataset.id;
+    state.tenants = state.tenants.filter(t => t.id !== id);
+    saveState(); render();
+  } else if (action === 'open-add-room') {
+    addRoomModal();
+  } else if (action === 'open-add-tenant') {
+    addTenantModal();
+  } else if (action === 'close-modal' || action === 'close-modal-bg') {
+    if (action === 'close-modal-bg' && e.target !== el) return;
+    stopCccdScan();
+    closeModal();
+  } else if (action === 'save-room') {
+    const name = document.getElementById('f-name').value.trim();
+    if (!name) return;
+    const area = Number(document.getElementById('f-area').value) || 0;
+    const rent = Number(document.getElementById('f-rent').value) || 0;
+    state.rooms.push({ id: uid(), name, area, baseRent: rent });
+    saveState(); closeModal(); render();
+  } else if (action === 'save-tenant') {
+    const name = document.getElementById('f-tname').value.trim();
+    const roomId = document.getElementById('f-troom').value;
+    if (!name || !roomId) return;
+    state.tenants.push({
+      id: uid(), name,
+      phone: document.getElementById('f-tphone').value.trim(),
+      roomId,
+      moveInDate: document.getElementById('f-tdate').value,
+      deposit: Number(document.getElementById('f-tdeposit').value) || 0,
+      contractStart: document.getElementById('f-cstart').value,
+      contractEnd: document.getElementById('f-cend').value,
+      idNumber: document.getElementById('f-idnumber').value.trim(),
+      idDob: document.getElementById('f-iddob').value.trim(),
+      idGender: document.getElementById('f-idgender').value.trim(),
+      idAddress: document.getElementById('f-idaddress').value.trim(),
+    });
+    saveState(); closeModal(); render();
+  } else if (action === 'open-scan-cccd') {
+    scanCccdModal();
+  } else if (action === 'close-scan') {
+    stopCccdScan();
+    addTenantModal();
+  } else if (action === 'print-contract') {
+    printContract(el.dataset.id);
+  } else if (action === 'print-handover') {
+    printHandover(el.dataset.id);
+  } else if (action === 'export-csv') {
+    exportRevenueCsv();
+  } else if (action === 'open-sync') {
+    syncModal();
+  } else if (action === 'save-sync-config') {
+    const text = document.getElementById('f-fbconfig').value;
+    const code = document.getElementById('f-synccode').value.trim();
+    const config = extractFirebaseConfig(text);
+    if (!config.apiKey || !config.projectId || !code) {
+      alert("Thiếu thông tin. Kiểm tra lại đoạn firebaseConfig và mã đồng bộ.");
+      return;
+    }
+    syncConfig = config;
+    syncCode = code;
+    saveSyncSettings();
+    closeModal();
+    connectSync();
+  } else if (action === 'disconnect-sync') {
+    if (fbUnsub) fbUnsub();
+    fbUnsub = null; fbApp = null; fbDb = null;
+    syncConfig = null; syncCode = null;
+    localStorage.removeItem("phongtro:sync");
+    syncState = "off"; updateSyncBadge();
+    closeModal();
+  } else if (action === 'resync-now') {
+    pushRemoteNow();
+    closeModal();
+  } else if (action === 'copy-sync-code') {
+    if (syncCode) {
+      navigator.clipboard?.writeText(syncCode).then(() => {
+        el.textContent = "Đã sao chép!";
+        setTimeout(() => { el.textContent = "Sao chép"; }, 1500);
+      }).catch(() => {});
+    }
+  } else if (action === 'toggle-bill') {
+    const id = el.dataset.id;
+    openBillRoomId = openBillRoomId === id ? null : id;
+    render();
+  } else if (action === 'toggle-paid') {
+    const roomId = el.dataset.id;
+    const bill = getOrCreateBill(roomId);
+    bill.paid = !bill.paid;
+    if (bill.paid) bill.paidDate = new Date().toISOString().slice(0,10);
+    saveState(); render();
+  }
+});
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => { tab = btn.dataset.tab; openBillRoomId = null; render(); });
+});
+
+/* ================= Init ================= */
+loadState();
+render();
+initSync();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
